@@ -1,13 +1,18 @@
 name: CI
 
-"on": [push, pull_request]
+"on":
+  push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history for metadata
           submodules: true
@@ -19,24 +24,26 @@ jobs:
           git config -f .lfsconfig lfs.url https://git-lfs.lsst.cloud/lsst-dm/milestones
           git lfs pull
 
-
       - name: Set up Python
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.7
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            milestones/requirements.txt
 
       - name: Python install
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-          python -m pip install "lander<2.0.0"
-          python -m pip install -r milestones/requirements.txt
-          make generated
+          python -m pip install -r requirements.txt -r milestones/requirements.txt "lander<2.0.0"
 
+      - name: Generate figures and tables
+        run: make generated
 
       - name: TeX build
         run: |
-          docker run --rm -v `pwd`:/workspace -w /workspace lsstsqre/lsst-texmf:latest sh -c 'make'
+          docker run --rm -v "$PWD":/workspace -w /workspace lsstsqre/lsst-texmf:latest sh -c 'make'
 
       - name: Landing page upload
         if: ${{ github.event_name == 'push' }}
