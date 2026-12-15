@@ -71,11 +71,11 @@ def format_products(products):
         output = "\nNo products are defined at this level of the WBS.\n\n"
 
     else:
-        output = "\nThe following products (per \secref{sect:products}) are defined at this level of WBS:\n\n"
+        output = "\nThe following products (per \\secref{sect:products}) are defined at this level of WBS:\n\n"
         output += "\\begin{itemize}\n"
         for product in products:
             output += "\\item{%s}\n" % (product,)
-        output += "\end{itemize}\n\n"
+        output += "\\end{itemize}\n\n"
 
     return output
 
